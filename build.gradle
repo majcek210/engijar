@@ -1,20 +1,27 @@
 plugins {
-    id 'java'
+    id 'application'
 }
 
-group = 'org.example'
-version = '1.0-SNAPSHOT'
+repositories { mavenCentral() }
 
-repositories {
-    mavenCentral()
-}
+def lwjglVersion = '3.4.3'
+def jomlVersion  = '1.10.8'
+def natives      = 'natives-windows'
 
 dependencies {
-    testImplementation platform('org.junit:junit-bom:6.0.0')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation platform("org.lwjgl:lwjgl-bom:$lwjglVersion")
+    implementation 'org.lwjgl:lwjgl'
+    implementation 'org.lwjgl:lwjgl-glfw'
+    implementation 'org.lwjgl:lwjgl-opengl'
+    implementation 'org.lwjgl:lwjgl-stb'
+    runtimeOnly "org.lwjgl:lwjgl::$natives"
+    runtimeOnly "org.lwjgl:lwjgl-glfw::$natives"
+    runtimeOnly "org.lwjgl:lwjgl-opengl::$natives"
+    runtimeOnly "org.lwjgl:lwjgl-stb::$natives"
+
+    implementation "org.joml:joml:$jomlVersion"
 }
 
-test {
-    useJUnitPlatform()
-}
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+application { mainClass = 'game.Main' }
