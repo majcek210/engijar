@@ -1,5 +1,6 @@
 package game;
 
+import static org.lwjgl.glfw.GLFW.glfwGetTime;
 import static org.lwjgl.opengl.GL33.*;
 import engine.core.Window;
 import engine.graphics.ShaderProgram;
@@ -32,20 +33,23 @@ public class Main {
         glEnableVertexAttribArray(1);
 
         ShaderProgram Shader = new ShaderProgram("/shaders/scene.vert", "/shaders/scene.frag");
-        Shader.bind();
-
-
 
         while (!window.shouldClose()) {
             glClear(GL_COLOR_BUFFER_BIT);
 
             Shader.bind();
+            float red = (float) (Math.sin(glfwGetTime()) * 0.5 + 0.5);
+            Shader.setUniform("uColor", red, 0.5f, 0.2f);
+
             glBindVertexArray(vao);
             glDrawArrays(GL_TRIANGLES, 0, 3);
 
             window.update();
         }
-       window.cleanup();
+        Shader.cleanup();
+        glDeleteBuffers(bufferID);
+        glDeleteVertexArrays(vao);
+        window.cleanup();
     }
 
     static int compile(int type, String src) {
