@@ -1,11 +1,14 @@
 package game;
 
+import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.glfw.GLFW.glfwGetTime;
 import static org.lwjgl.opengl.GL33.*;
 import engine.core.Window;
+import engine.graphics.Camera;
 import engine.graphics.ShaderProgram;
 import engine.graphics.Mesh;
 import org.joml.Matrix4f;
+import engine.core.Input;
 
 public class Main {
     public static void main(String[] args) {
@@ -31,10 +34,36 @@ public class Main {
         Matrix4f model = new Matrix4f();
 
 
+        Input inputManager = new Input(window.getHandle());
+        Camera camera = new Camera();
+
+        double last = glfwGetTime();
 
         ShaderProgram Shader = new ShaderProgram("/shaders/scene.vert", "/shaders/scene.frag");
 
         while (!window.shouldClose()) {
+
+            double now = glfwGetTime();
+            float dt = (float) (now - last);
+            last = now;
+
+            float speed = 4f * dt;
+            float forward = 0, right = 0, up = 0;
+
+            if (inputManager.isDown(GLFW_KEY_W)) forward += speed;
+            if (inputManager.isDown(GLFW_KEY_S)) forward -= speed;
+
+            if (inputManager.isDown(GLFW_KEY_D)) right += speed;
+            if (inputManager.isDown(GLFW_KEY_A)) right -= speed;
+
+            if (inputManager.isDown(GLFW_KEY_SPACE)) up += speed;
+            if (inputManager.isDown(GLFW_KEY_LEFT_SHIFT)) up -= speed;
+
+            camera.move(forward, right, up);
+            camera.rotate(inputManager.mouseDX() * 0.002f, inputManager.mouseDY() * 0.002f);
+            inputManager.endFrame();
+
+            if (inputManager.isDown(GLFW_KEY_ESCAPE)) glfwSetWindowShouldClose(window.getHandle(), true);
 
             if (window.isResized()) {
                 glViewport(0,0, window.getWidth(), window.getHeight());
@@ -52,7 +81,7 @@ public class Main {
 
             Shader.bind();
             Shader.setUniform("uProjection", projection);
-            Shader.setUniform("uView", view);
+            Shader.setUniform("uView", camera.getView());
             Shader.setUniform("uModel", model);
             Shader.setUniform("uColor", 1f,0.5f,0.2f);
 

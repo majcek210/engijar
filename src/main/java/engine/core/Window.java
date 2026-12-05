@@ -78,6 +78,10 @@ public class Window {
         { resized = false; }
     }
 
+    public long getHandle()  {
+        return handle;
+    }
+
 
 
 }
