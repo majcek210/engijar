@@ -5,6 +5,7 @@ import static org.lwjgl.opengl.GL33.*;
 import engine.core.Window;
 import engine.graphics.ShaderProgram;
 import engine.graphics.Mesh;
+import org.joml.Matrix4f;
 
 public class Main {
     public static void main(String[] args) {
@@ -25,15 +26,36 @@ public class Main {
 
         Mesh quad = new Mesh(vertices, indicies);
 
+        Matrix4f projection = new Matrix4f();
+        Matrix4f view = new Matrix4f().translation(0,0, -3);
+        Matrix4f model = new Matrix4f();
+
+
 
         ShaderProgram Shader = new ShaderProgram("/shaders/scene.vert", "/shaders/scene.frag");
 
         while (!window.shouldClose()) {
+
+            if (window.isResized()) {
+                glViewport(0,0, window.getWidth(), window.getHeight());
+                window.clearResized();
+            }
+
             glClear(GL_COLOR_BUFFER_BIT);
 
+            float aspect = (float) window.getWidth() / window.getHeight();
+            projection.setPerspective((float) Math.toRadians(70), aspect, 0.01f, 1000f);
+
+            model.identity().rotateY((float) glfwGetTime());
+
+
+
             Shader.bind();
-            float red = (float) (Math.sin(glfwGetTime()) * 0.5 + 0.5);
-            Shader.setUniform("uColor", red, 0.5f, 0.2f);
+            Shader.setUniform("uProjection", projection);
+            Shader.setUniform("uView", view);
+            Shader.setUniform("uModel", model);
+            Shader.setUniform("uColor", 1f,0.5f,0.2f);
+
 
             quad.draw();
 
@@ -50,9 +72,9 @@ public class Main {
         glShaderSource(shader, src);
         glCompileShader(shader);
 
-        int sucess = glGetShaderi(shader,GL_COMPILE_STATUS);
+        int success = glGetShaderi(shader,GL_COMPILE_STATUS);
 
-        if (sucess == GL_FALSE) {
+        if (success == GL_FALSE) {
             String log = glGetShaderInfoLog(shader);
             throw new RuntimeException(log);
         }

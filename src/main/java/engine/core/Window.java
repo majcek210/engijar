@@ -62,6 +62,22 @@ public class Window {
         glfwTerminate();
     }
 
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
+    public boolean isResized() {
+        return resized;
+    }
+
+    public void clearResized() {
+        { resized = false; }
+    }
+
 
 
 }

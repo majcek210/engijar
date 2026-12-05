@@ -1,5 +1,9 @@
 package engine.graphics;
 import engine.io.Resources;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.lwjgl.system.MemoryStack;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -52,9 +56,18 @@ public class ShaderProgram {
         });
     }
 
-    public void setUniform(String name, float r, float g, float b) {
-        glUniform3f(location(name), r, g, b);
+    public void setUniform(String name, Matrix4f m) {
+
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            glUniformMatrix4fv(location(name), false, m.get(stack.mallocFloat(16)));
+        }
+
     }
+
+    public void setUniform(String name, Vector3f v)                { glUniform3f(location(name), v.x, v.y, v.z); }
+    public void setUniform(String name, float r, float g, float b) { glUniform3f(location(name), r, g, b); }
+    public void setUniform(String name, float value)               { glUniform1f(location(name), value); }
+    public void setUniform(String name, int value)                 { glUniform1i(location(name), value); }
 
     public void bind()    {
         glUseProgram(programId);
