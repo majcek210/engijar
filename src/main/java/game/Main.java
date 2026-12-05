@@ -4,6 +4,7 @@ import static org.lwjgl.glfw.GLFW.glfwGetTime;
 import static org.lwjgl.opengl.GL33.*;
 import engine.core.Window;
 import engine.graphics.ShaderProgram;
+import engine.graphics.Mesh;
 
 public class Main {
     public static void main(String[] args) {
@@ -13,24 +14,17 @@ public class Main {
 
 
         float[] vertices = {
-                // Pos            //colors
-                -0.5f, -0.5f, 0f, 1.0f, 0.0f, 0.0f,
-                0.5f, -0.5f, 0f,  0.0f, 1.0f, 0.0f,
-                0.0f,  0.5f, 0f,  0.0f, 0.0f, 1.0f
+                //   x      y     z     u  v    nx ny nz
+                -0.5f, -0.5f, 0f,   0, 0,   0, 0, 1,   // 0 bottom left
+                0.5f, -0.5f, 0f,   1, 0,   0, 0, 1,   // 1 bottom right
+                0.5f,  0.5f, 0f,   1, 1,   0, 0, 1,   // 2 top right
+                -0.5f,  0.5f, 0f,   0, 1,   0, 0, 1    // 3 top left
         };
 
-        int vao = glGenVertexArrays();
-        glBindVertexArray(vao);
+        int[] indicies = { 0, 1, 2,  2,3,0};
 
-        int bufferID = glGenBuffers();
-        glBindBuffer(GL_ARRAY_BUFFER, bufferID);
-        glBufferData(GL_ARRAY_BUFFER, vertices, GL_STATIC_DRAW);
+        Mesh quad = new Mesh(vertices, indicies);
 
-        glVertexAttribPointer(0,3, GL_FLOAT, false, 6 * Float.BYTES, 0);
-        glEnableVertexAttribArray(0);
-
-        glVertexAttribPointer(1, 3, GL_FLOAT, false, 6 * Float.BYTES, 3L * Float.BYTES);
-        glEnableVertexAttribArray(1);
 
         ShaderProgram Shader = new ShaderProgram("/shaders/scene.vert", "/shaders/scene.frag");
 
@@ -41,14 +35,12 @@ public class Main {
             float red = (float) (Math.sin(glfwGetTime()) * 0.5 + 0.5);
             Shader.setUniform("uColor", red, 0.5f, 0.2f);
 
-            glBindVertexArray(vao);
-            glDrawArrays(GL_TRIANGLES, 0, 3);
+            quad.draw();
 
             window.update();
         }
+        quad.clean();
         Shader.cleanup();
-        glDeleteBuffers(bufferID);
-        glDeleteVertexArrays(vao);
         window.cleanup();
     }
 
