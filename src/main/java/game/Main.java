@@ -30,7 +30,6 @@ public class Main {
         Mesh quad = new Mesh(vertices, indicies);
 
         Matrix4f projection = new Matrix4f();
-        Matrix4f view = new Matrix4f().translation(0,0, -3);
         Matrix4f model = new Matrix4f();
 
 

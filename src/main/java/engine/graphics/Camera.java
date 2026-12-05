@@ -23,7 +23,7 @@ public class Camera {
         float cos = (float) Math.cos(yaw);
 
 
-        position.x += forward * sin * right * cos;
+        position.x += forward * sin + right * cos;
         position.z += -forward * cos + right * sin;
         position.y += up;
     }
