@@ -4,9 +4,7 @@ import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.glfw.GLFW.glfwGetTime;
 import static org.lwjgl.opengl.GL33.*;
 import engine.core.Window;
-import engine.graphics.Camera;
-import engine.graphics.ShaderProgram;
-import engine.graphics.Mesh;
+import engine.graphics.*;
 import org.joml.Matrix4f;
 import engine.core.Input;
 
@@ -15,30 +13,20 @@ public class Main {
         Window window = new Window("engine3d", 1280, 720);
         window.init();
         glClearColor(0.1f,0.12f,0.15f, 1f);
+        glEnable(GL_DEPTH_TEST);
+        glEnable(GL_CULL_FACE);
 
-
-        float[] vertices = {
-                //   x      y     z     u  v    nx ny nz
-                -0.5f, -0.5f, 0f,   0, 0,   0, 0, 1,   // 0 bottom left
-                0.5f, -0.5f, 0f,   1, 0,   0, 0, 1,   // 1 bottom right
-                0.5f,  0.5f, 0f,   1, 1,   0, 0, 1,   // 2 top right
-                -0.5f,  0.5f, 0f,   0, 1,   0, 0, 1    // 3 top left
-        };
-
-        int[] indicies = { 0, 1, 2,  2,3,0};
-
-        Mesh quad = new Mesh(vertices, indicies);
-
-        Matrix4f projection = new Matrix4f();
-        Matrix4f model = new Matrix4f();
-
+        ShaderProgram Shader = new ShaderProgram("/shaders/scene.vert", "/shaders/scene.frag");
+        Mesh cube = Primitives.cube();
+        Texture wood = new Texture("assets/textures/wood.png");
 
         Input inputManager = new Input(window.getHandle());
         Camera camera = new Camera();
-
+        Matrix4f projection = new Matrix4f();
+        Matrix4f model = new Matrix4f();
         double last = glfwGetTime();
 
-        ShaderProgram Shader = new ShaderProgram("/shaders/scene.vert", "/shaders/scene.frag");
+
 
         while (!window.shouldClose()) {
 
@@ -69,12 +57,12 @@ public class Main {
                 window.clearResized();
             }
 
-            glClear(GL_COLOR_BUFFER_BIT);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
             float aspect = (float) window.getWidth() / window.getHeight();
             projection.setPerspective((float) Math.toRadians(70), aspect, 0.01f, 1000f);
 
-            model.identity().rotateY((float) glfwGetTime());
+            model.identity().rotateY((float) glfwGetTime() * 0.5f);
 
 
 
@@ -82,14 +70,16 @@ public class Main {
             Shader.setUniform("uProjection", projection);
             Shader.setUniform("uView", camera.getView());
             Shader.setUniform("uModel", model);
-            Shader.setUniform("uColor", 1f,0.5f,0.2f);
+            Shader.setUniform("uTexture", 0);
+            wood.bind(0);
 
 
-            quad.draw();
+            cube.draw();
 
             window.update();
         }
-        quad.clean();
+        cube.clean();
+        wood.cleanup();
         Shader.cleanup();
         window.cleanup();
     }
