@@ -5,6 +5,7 @@ import static org.lwjgl.glfw.GLFW.glfwGetTime;
 import static org.lwjgl.opengl.GL33.*;
 import engine.core.Window;
 import engine.graphics.*;
+import engine.io.ObjLoader;
 import engine.scene.Entity;
 import engine.scene.Scene;
 import org.joml.Matrix4f;
@@ -25,6 +26,11 @@ public class Main {
 
         Mesh cube = Primitives.cube();
         Texture wood = new Texture("assets/textures/wood.png");
+
+        Mesh monkeyMesh = ObjLoader.load("assets/models/monkey.obj");
+        Entity monkey = new Entity(monkeyMesh, wood);
+        monkey.pos.set(0,0,-2);
+        scene.add(monkey);
 
         List<Entity> spinningOnes = new ArrayList<>();
 
