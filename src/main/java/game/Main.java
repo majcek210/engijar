@@ -5,25 +5,38 @@ import static org.lwjgl.glfw.GLFW.glfwGetTime;
 import static org.lwjgl.opengl.GL33.*;
 import engine.core.Window;
 import engine.graphics.*;
+import engine.scene.Entity;
+import engine.scene.Scene;
 import org.joml.Matrix4f;
 import engine.core.Input;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
         Window window = new Window("engine3d", 1280, 720);
         window.init();
-        glClearColor(0.1f,0.12f,0.15f, 1f);
-        glEnable(GL_DEPTH_TEST);
-        glEnable(GL_CULL_FACE);
 
-        ShaderProgram Shader = new ShaderProgram("/shaders/scene.vert", "/shaders/scene.frag");
+        Input inputManager = new Input(window.getHandle());
+        Renderer renderer = new Renderer();
+        Scene scene = new Scene();
+        Camera camera = scene.getCamera();
+
         Mesh cube = Primitives.cube();
         Texture wood = new Texture("assets/textures/wood.png");
 
-        Input inputManager = new Input(window.getHandle());
-        Camera camera = new Camera();
-        Matrix4f projection = new Matrix4f();
-        Matrix4f model = new Matrix4f();
+        List<Entity> spinningOnes = new ArrayList<>();
+
+        for (int x = 0; x < 10; x++) {
+            for (int z = 0; z < 10; z++) {
+                Entity entity = new Entity(cube, wood);
+                entity.pos.set((x - 5) * 2f, -2f, (z - 5) * 2f);
+                scene.add(entity);
+                if ((x + z) % 3 == 0) spinningOnes.add(entity); // so we can make some spin
+            }
+        }
+
         double last = glfwGetTime();
 
 
@@ -52,35 +65,15 @@ public class Main {
 
             if (inputManager.isDown(GLFW_KEY_ESCAPE)) glfwSetWindowShouldClose(window.getHandle(), true);
 
-            if (window.isResized()) {
-                glViewport(0,0, window.getWidth(), window.getHeight());
-                window.clearResized();
+            for (Entity entity : spinningOnes) {
+                entity.rotation.rotateY(dt);
             }
-
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-            float aspect = (float) window.getWidth() / window.getHeight();
-            projection.setPerspective((float) Math.toRadians(70), aspect, 0.01f, 1000f);
-
-            model.identity().rotateY((float) glfwGetTime() * 0.5f);
-
-
-
-            Shader.bind();
-            Shader.setUniform("uProjection", projection);
-            Shader.setUniform("uView", camera.getView());
-            Shader.setUniform("uModel", model);
-            Shader.setUniform("uTexture", 0);
-            wood.bind(0);
-
-
-            cube.draw();
-
+            renderer.render(scene, window);
             window.update();
         }
         cube.clean();
         wood.cleanup();
-        Shader.cleanup();
+        renderer.cleanup();
         window.cleanup();
     }
 
