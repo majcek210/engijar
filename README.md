@@ -12,6 +12,6 @@ cd engijar
 ### Note for reviewers
 Comments are for my better understanding, not signs of AI code (:
 
-d
+
 ### AI usage
 AI was not used for code itself. It was used for a plan(as I didn't know much abt 3d).

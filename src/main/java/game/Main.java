@@ -65,6 +65,9 @@ public class Main {
 
             if (inputManager.isDown(GLFW_KEY_ESCAPE)) glfwSetWindowShouldClose(window.getHandle(), true);
 
+            float t = (float) glfwGetTime();
+            scene.lightPos.set((float) Math.cos(t) * 8f, 4f, (float) Math.sin(t) * 8f);
+
             for (Entity entity : spinningOnes) {
                 entity.rotation.rotateY(dt);
             }
