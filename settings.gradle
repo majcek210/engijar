@@ -1,1 +1,2 @@
 rootProject.name = 'engijar'
+include 'engine', 'demo'

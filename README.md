@@ -3,11 +3,7 @@ Custom-made 3d engine written in java. It's still in early development so expect
 
 
 ## Develop yourself
-```
-git clone https://github.com/majcek210/engijar
-cd engijar
-./gradlew run
-```
+See the DOCS.md file.
 
 ### Note for reviewers
 Comments are for my better understanding, not signs of AI code (:

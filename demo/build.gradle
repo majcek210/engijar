@@ -1,0 +1,25 @@
+plugins { id 'application' }
+
+repositories { mavenCentral() }
+
+def os   = System.getProperty('os.name').toLowerCase()
+def arch = System.getProperty('os.arch')
+def natives = os.contains('win') ? 'natives-windows'
+        : os.contains('mac') ? (arch == 'aarch64' ? 'natives-macos-arm64' : 'natives-macos')
+        : 'natives-linux'
+
+dependencies {
+    implementation project(':engine')
+    implementation platform('org.lwjgl:lwjgl-bom:3.4.3')
+    runtimeOnly "org.lwjgl:lwjgl::$natives"
+    runtimeOnly "org.lwjgl:lwjgl-glfw::$natives"
+    runtimeOnly "org.lwjgl:lwjgl-opengl::$natives"
+    runtimeOnly "org.lwjgl:lwjgl-stb::$natives"
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+application {
+    mainClass = 'game.Main'
+    if (os.contains('mac')) applicationDefaultJvmArgs = ['-XstartOnFirstThread']
+}

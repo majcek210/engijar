@@ -1,0 +1,35 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+group = 'com.github.majcek210'
+version = '0.1.0' // JitPack replaces this with the tag
+
+repositories { mavenCentral() }
+
+def lwjglVersion = '3.4.3'
+def jomlVersion  = '1.10.8'
+
+dependencies {
+    api platform("org.lwjgl:lwjgl-bom:$lwjglVersion")
+    api 'org.lwjgl:lwjgl'
+    api 'org.lwjgl:lwjgl-glfw'
+    api 'org.lwjgl:lwjgl-opengl'
+    api 'org.lwjgl:lwjgl-stb'
+    api "org.joml:joml:$jomlVersion"
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    withSourcesJar()
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+            artifactId = 'engine'
+        }
+    }
+}
