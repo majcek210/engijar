@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.github.majcek210.engijar:engine:v1.0'
+    implementation 'com.github.majcek210:engijar:v1.0'
     // plus LWJGL natives for your OS, see DOCS.md
 }
 ```
